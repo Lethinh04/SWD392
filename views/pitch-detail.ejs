@@ -140,7 +140,6 @@
         } catch (err) {
             console.error(err);
             document.getElementById('loading').style.display = 'none';
-            showAlert('danger', 'Lỗi kết nối server.');
         }
 
         // Handle auto-calculate price
@@ -164,10 +163,18 @@
             const endTime = endInput.value;
             const notes = document.getElementById('notes').value;
 
+            const bookingDateTime = new Date(`${bookingDate}T${startTime}:00+07:00`).getTime();
+            const now = Date.now();
+
             // calculate duration & price
             let start = new Date(`1970-01-01T${startTime}:00`);
             let end = new Date(`1970-01-01T${endTime}:00`);
             let duration = (end - start) / (1000 * 60 * 60);
+
+            if (bookingDateTime <= now) {
+                showAlert('danger', 'Thời gian đặt sân đã qua. Vui lòng chọn thời gian trong tương lai!');
+                return;
+            }   
 
             if (duration <= 0) {
                 showAlert('danger', 'Giờ kết thúc phải sau giờ bắt đầu!');
@@ -247,7 +254,7 @@
                 body: JSON.stringify({
                     booking: pendingBookingId,
                     amount: amount,
-                    paymentMethod: 'transfer',
+                    paymentMethod: 'bank_transfer',
                     notes: 'Khách hàng thanh toán chuyển khoản'
                 })
             });

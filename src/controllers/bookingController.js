@@ -1,5 +1,7 @@
 const Booking = require('../models/Booking');
 const Court = require('../models/Court');
+const User = require('../models/User')
+const ExcelJS = require('exceljs');
 
 // @desc    Tạo booking mới
 // @route   POST /api/bookings
@@ -150,7 +152,7 @@ exports.updateBooking = async (req, res) => {
       const startTime = req.body.startTime || booking.startTime;
       const endTime = req.body.endTime || booking.endTime;
       const bookingDate = req.body.bookingDate || booking.bookingDate;
-      
+
       const hasConflict = await Booking.checkConflict(
         booking.court,
         bookingDate,
@@ -455,5 +457,146 @@ exports.createDirectBooking = async (req, res) => {
       success: false,
       message: error.message
     });
+  }
+};
+
+exports.getDashboardStats = async (req, res) => {
+  try {
+    const totalBookings = await Booking.countDocuments();
+    const totalRevenue = await Booking.aggregate([
+      { $group: { _id: null, total: { $sum: "$totalPrice" } } }
+    ]);
+
+    const totalCustomers = await User.countDocuments();
+    const totalCourts = await Court.countDocuments();
+
+    // Today bookings
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const todayBookings = await Booking.countDocuments({
+      bookingDate: { $gte: today }
+    });
+
+    res.json({
+      totalBookings,
+      totalRevenue: totalRevenue[0]?.total || 0,
+      totalCustomers,
+      totalCourts,
+      todayBookings
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.getRevenueByMonth = async (req, res) => {
+  try {
+    const data = await Booking.aggregate([
+      {
+        $group: {
+          _id: {
+            year: { $year: { $toDate: "$bookingDate" } },
+            month: { $month: { $toDate: "$bookingDate" } }
+          },
+          revenue: { $sum: "$totalPrice" }
+        }
+      }
+    ]);
+
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.getBookingReport = async (req, res) => {
+  try {
+    const { startDate, endDate, court } = req.query;
+
+    let filter = {};
+
+    if (startDate && endDate) {
+      filter.bookingDate = {
+        $gte: new Date(startDate),
+        $lte: new Date(endDate)
+      };
+    }
+
+    if (court) {
+      filter.court = court;
+    }
+
+    const bookings = await Booking.find(filter)
+      .populate("court")
+      .populate("user")
+      .sort({ bookingDate: -1 });
+
+    res.json(bookings);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.exportBookingReport = async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+
+    let filter = {};
+    if (startDate && endDate) {
+      filter.bookingDate = {
+        $gte: new Date(startDate),
+        $lte: new Date(endDate)
+      };
+    }
+
+    const bookings = await Booking.find(filter)
+      .populate('court')
+      .populate('user')
+      .sort({ bookingDate: -1 });
+
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Booking Report');
+
+    // Header
+    worksheet.columns = [
+      { header: 'Ngày', key: 'date', width: 15 },
+      { header: 'Sân', key: 'court', width: 20 },
+      { header: 'Khách', key: 'customer', width: 25 },
+      { header: 'Giờ', key: 'time', width: 20 },
+      { header: 'Tiền (VND)', key: 'price', width: 15 },
+      { header: 'Trạng thái', key: 'status', width: 15 }
+    ];
+
+    // Data
+    bookings.forEach(b => {
+      worksheet.addRow({
+        date: new Date(b.bookingDate).toLocaleDateString('vi-VN'),
+        court: b.court?.courtName || '',
+        customer: b.user?.fullName || '',
+        time: `${b.startTime} - ${b.endTime}`,
+        price: b.totalPrice,
+        status: b.status
+      });
+    });
+
+    // Style header
+    worksheet.getRow(1).font = { bold: true };
+
+    // Response
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=booking-report.xlsx'
+    );
+
+    await workbook.xlsx.write(res);
+    res.end();
+
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
