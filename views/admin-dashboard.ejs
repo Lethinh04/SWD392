@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Admin Dashboard' %></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a; --bg-surface: #1e293b;
+            --primary: #3b82f6; --primary-hover: #2563eb;
+            --text-main: #f8fafc; --text-muted: #94a3b8;
+            --border-color: #334155;
+            --danger: #ef4444; --success: #22c55e; --warning: #f59e0b;
+            --radius-md: 8px; --radius-lg: 12px;
+            font-family: 'Inter', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+        
+        .sidebar {
+            width: 280px; background: #1e293b; border-right: 1px solid #334155;
+            display: flex; flex-direction: column; padding: 24px 0;
+        }
+        .sidebar-brand {
+            font-size: 24px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px;
+            padding: 0 24px 32px; border-bottom: 1px solid #334155; margin-bottom: 24px; text-decoration: none;
+        }
+        .nav-item {
+            padding: 12px 24px; display: flex; align-items: center; gap: 12px; color: #94a3b8;
+            font-weight: 500; text-decoration: none; transition: 0.3s; cursor: pointer; border-left: 3px solid transparent;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(59, 130, 246, 0.1); color: #3b82f6; border-left-color: #3b82f6;
+        }
+        
+        .main-content {
+            flex: 1; display: flex; flex-direction: column; overflow: hidden;
+        }
+        .header {
+            height: 70px; background: #1e293b; border-bottom: 1px solid #334155;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+        }
+        .content-area {
+            flex: 1; padding: 32px; overflow-y: auto;
+        }
+        
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 16px; border-bottom: 1px solid #334155; }
+        th { color: #94a3b8; font-weight: 600; font-size: 14px; text-transform: uppercase; }
+        
+        .btn { padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border: none; font-size: 14px; color: white;}
+        .btn-primary { background: #3b82f6; }
+        .btn-outline { background: transparent; border: 1px solid #334155; color: #f8fafc; }
+        .btn-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .btn-warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+        
+        .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .badge-info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .badge-success { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+
+        .form-control { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #fff; margin-bottom: 16px; font-family: inherit;}
+        
+        .modal { display: none; position: fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.8); z-index:100; align-items:center; justify-content:center; }
+        .modal-content { background: #1e293b; padding: 32px; border-radius: 12px; width: 100%; max-width: 600px; border: 1px solid #334155; max-height: 90vh; overflow-y: auto;}
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <a href="/" class="sidebar-brand">
+            <i class="ph-fill ph-crown" style="color: #3b82f6;"></i> Admin Panel
+        </a>
+        <div class="nav-item active" data-tab="tab-pitches">
+            <i class="ph ph-soccer-ball"></i> Quản lý Sân bóng
+        </div>
+        <a href="/staff-dashboard" class="nav-item">
+            <i class="ph ph-shield-check"></i> Menu Staff
+        </a>
+        <div style="flex:1;"></div>
+        <div class="nav-item" onclick="handleLogout()" style="color: #ef4444;">
+            <i class="ph ph-sign-out"></i> Đăng xuất
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2 id="header-title" style="font-size: 20px; font-weight: 600;">Quản lý Sân bóng</h2>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span id="admin-name" style="font-weight: 500; color: #94a3b8;">Loading...</span>
+                <i class="ph-fill ph-user-circle" style="font-size: 32px; color: #3b82f6;"></i>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="tab-pitches">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                    <div>
+                        <h3 style="font-size: 24px;">Danh sách Sân bóng</h3>
+                        <p style="color: #94a3b8;">Xêm, thêm mới và quản lý thông tin các sân bóng</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openPitchModal()"><i class="ph ph-plus"></i> Thêm Sân Mới</button>
+                </div>
+
+                <div class="card table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tên Sân</th>
+                                <th>Loại Sân</th>
+                                <th>Vị trí</th>
+                                <th>Giá Thuê / Giờ</th>
+                                <th>Trạng Thái</th>
+                                <th>Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pitches-tbody">
+                            <tr><td colspan="6" style="text-align:center;">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal: Create / Update Pitch -->
+    <div id="pitch-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <h3 style="font-size: 20px;" id="pitch-modal-title">Thêm Sân Bóng Mới</h3>
+                <i class="ph ph-x" style="cursor: pointer; font-size: 20px;" onclick="closeModal()"></i>
+            </div>
+            <form id="pitch-form">
+                <input type="hidden" id="pitch-id">
+                
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+                    <div>
+                        <label>Tên Sân Bóng</label>
+                        <input type="text" id="p-name" class="form-control" placeholder="VD: Sân C1" required>
+                    </div>
+                    <div>
+                        <label>Loại Sân</label>
+                        <select id="p-type" class="form-control" required style="color-scheme: dark;">
+                            <option value="5vs5">5 Người</option>
+                            <option value="7vs7">7 Người</option>
+                            <option value="11vs11">11 Người</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label>Vị trí / Khu vực</label>
+                        <input type="text" id="p-location" class="form-control" placeholder="Khu A" required>
+                    </div>
+                    <div>
+                        <label>Giá thuê mỗi giờ (VNĐ)</label>
+                        <input type="number" id="p-price" class="form-control" required min="0">
+                    </div>
+                </div>
+
+                <label>Mô tả chi tiết</label>
+                <textarea id="p-desc" class="form-control" rows="3" placeholder="Sân mới làm cỏ nhân tạo..."></textarea>
+                
+                <div style="background: rgba(59, 130, 246, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+                    <i class="ph-fill ph-info"></i> Hệ thống sẽ tự cập nhật mặc định Giờ mở cửa (06:00 - 22:00) và Trạng thái Available.
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Lưu Thông Tin Sân</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const AUTH_TOKEN = localStorage.getItem('token');
+        if(!AUTH_TOKEN) window.location.href = '/login';
+
+        function handleLogout() {
+            localStorage.clear();
+            window.location.href = '/login';
+        }
+
+        async function fetchAPI(url, options = {}) {
+            options.headers = { ...options.headers, 'Authorization': `Bearer ${AUTH_TOKEN}`, 'Content-Type': 'application/json' };
+            const res = await fetch(url, options);
+            if(res.status === 401 || res.status === 403) {
+                alert('Phiên đã hết hạn hoặc bạn không phải Admin!');
+                handleLogout();
+            }
+            return res.json();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            document.getElementById('admin-name').innerText = user.fullName || 'Admin';
+            if(user.role !== 'admin') {
+                alert('Tính năng này chỉ dành cho Admin (Quản trị viên)!');
+                window.location.href = '/';
+            }
+            loadPitches();
+        });
+
+        // Load Pitches
+        async function loadPitches() {
+            const res = await fetchAPI('/api/courts'); // /api/courts GET is public but lists all
+            const tbody = document.getElementById('pitches-tbody');
+            tbody.innerHTML = '';
+            
+            if(res.success && res.data.length > 0) {
+                res.data.forEach(p => {
+                    const priceFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(p.pricePerHour);
+                    let statusBadge = p.status === 'available' ? `<span class="badge badge-success">Sẵn sàng</span>` : `<span class="badge badge-warning">${p.status}</span>`;
+                    
+                    const row = `<tr>
+                        <td style="font-weight:600; color:#fff;">${p.courtName}</td>
+                        <td>${p.courtType}</td>
+                        <td>${p.location}</td>
+                        <td style="color:#3b82f6; font-weight:600;">${priceFormatted}</td>
+                        <td>${statusBadge}</td>
+                        <td style="display:flex; gap:8px;">
+                            <button onclick="editPitch('${p._id}')" class="btn btn-warning" title="Chỉnh sửa"><i class="ph ph-pencil-simple"></i></button>
+                            <button onclick="deletePitch('${p._id}')" class="btn btn-danger" title="Xóa cất"><i class="ph ph-trash"></i></button>
+                        </td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Chưa có sân bóng nào.</td></tr>';
+            }
+        }
+
+        // Delete Pitch
+        async function deletePitch(id) {
+            if(!confirm('Cảnh báo: Xác nhận xóa sân bóng này khỏi hệ thống?')) return;
+            const res = await fetchAPI(`/api/courts/${id}`, { method: 'DELETE' });
+            if(res.success) {
+                loadPitches();
+            } else {
+                alert(res.message || 'Xóa thất bại');
+            }
+        }
+
+        // Edit Pitch View
+        async function editPitch(id) {
+            const res = await fetchAPI(`/api/courts/${id}`);
+            if(res.success) {
+                const p = res.data;
+                document.getElementById('pitch-id').value = p._id;
+                document.getElementById('p-name').value = p.courtName;
+                document.getElementById('p-type').value = p.courtType;
+                document.getElementById('p-location').value = p.location;
+                document.getElementById('p-price').value = p.pricePerHour;
+                document.getElementById('p-desc').value = p.description || '';
+                
+                document.getElementById('pitch-modal-title').innerText = 'Chỉnh Sửa Sân';
+                document.getElementById('pitch-modal').style.display = 'flex';
+            }
+        }
+
+        // Open Create Modal
+        function openPitchModal() {
+            document.getElementById('pitch-form').reset();
+            document.getElementById('pitch-id').value = '';
+            document.getElementById('pitch-modal-title').innerText = 'Thêm Sân Bóng Mới';
+            document.getElementById('pitch-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('pitch-modal').style.display = 'none';
+        }
+
+        // Handle Form Submit
+        document.getElementById('pitch-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const payload = {
+                courtName: document.getElementById('p-name').value,
+                courtType: document.getElementById('p-type').value,
+                location: document.getElementById('p-location').value,
+                pricePerHour: document.getElementById('p-price').value,
+                description: document.getElementById('p-desc').value
+            };
+
+            const id = document.getElementById('pitch-id').value;
+            let url = '/api/courts';
+            let method = 'POST';
+
+            if(id) {
+                url = `/api/courts/${id}`;
+                method = 'PUT';
+            }
+
+            const res = await fetchAPI(url, { method: method, body: JSON.stringify(payload) });
+            
+            if(res.success) {
+                closeModal();
+                loadPitches();
+            } else {
+                alert('Lỗi: ' + (res.message || 'Tên sân có thể đã bị trùng với sân khác.'));
+            }
+        });
+    </script>
+</body>
+</html>

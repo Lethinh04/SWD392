@@ -1,0 +1,303 @@
+<%- include('partials/header') %>
+
+<div class="container section">
+    <div style="margin-bottom: 40px;">
+        <h2 style="font-size: 32px; font-weight: 700; background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Lịch sử Đặt sân</h2>
+        <p style="color: var(--text-muted); margin-top: 8px;">Quản lý các lượt đặt sân, thanh toán và đánh giá của bạn</p>
+    </div>
+
+    <!-- Alert placeholder -->
+    <div id="global-alert" class="alert"></div>
+
+    <!-- Loading State -->
+    <div id="loading" style="text-align: center; padding: 60px 0;">
+        <i class="ph ph-spinner ph-spin" style="font-size: 40px; color: var(--primary);"></i>
+        <p style="margin-top: 16px; color: var(--text-muted);">Đang tải lịch sử...</p>
+    </div>
+
+    <div id="bookings-list" style="display: flex; flex-direction: column; gap: 24px;"></div>
+    
+    <!-- Empty State -->
+    <div id="empty-state" style="display: none; text-align: center; padding: 60px 0; background: var(--bg-surface); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
+        <i class="ph ph-list-magnifying-glass" style="font-size: 48px; color: var(--text-muted); opacity: 0.5;"></i>
+        <h3 style="margin-top: 16px; font-size: 20px;">Chưa có lịch sử đặt sân</h3>
+        <p style="color: var(--text-muted); margin-top: 8px;">Bạn chưa thực hiện bất kỳ lượt đặt sân nào.</p>
+        <a href="/pitches" class="btn btn-primary mt-4">Đặt sân ngay</a>
+    </div>
+</div>
+
+<!-- Rating Modal -->
+<div id="rating-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+    <div style="background: var(--bg-surface); padding: 40px; border-radius: var(--radius-xl); max-width: 450px; width: 100%; border: 1px solid var(--border-color); text-align: center; position: relative;">
+        <i class="ph ph-x" style="position: absolute; top: 20px; right: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="closeRatingModal()"></i>
+        
+        <i class="ph-fill ph-star" style="font-size: 48px; color: #f59e0b; margin-bottom: 20px;"></i>
+        <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 12px;" id="rating-court-name">Đánh giá sân</h2>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Chia sẻ trải nghiệm của bạn về chất lượng sân bóng</p>
+        
+        <div style="display: flex; justify-content: center; gap: 12px; margin-bottom: 24px;" id="star-rating-container">
+            <i class="ph-fill ph-star rating-star" data-val="1" style="font-size: 32px; color: #f59e0b; cursor: pointer;"></i>
+            <i class="ph-fill ph-star rating-star" data-val="2" style="font-size: 32px; color: #f59e0b; cursor: pointer;"></i>
+            <i class="ph-fill ph-star rating-star" data-val="3" style="font-size: 32px; color: #f59e0b; cursor: pointer;"></i>
+            <i class="ph-fill ph-star rating-star" data-val="4" style="font-size: 32px; color: #f59e0b; cursor: pointer;"></i>
+            <i class="ph-fill ph-star rating-star" data-val="5" style="font-size: 32px; color: var(--border-color); cursor: pointer;"></i>
+        </div>
+
+        <textarea id="rating-comments" class="form-control" rows="3" placeholder="Góp ý thêm (Tùy chọn)" style="margin-bottom: 20px; resize: none;"></textarea>
+
+        <button onclick="submitRating()" class="btn btn-primary btn-block" style="padding: 14px; font-size: 16px;">
+            Gửi Đánh Giá
+        </button>
+    </div>
+</div>
+
+<!-- Cancel Validation Modal -->
+<div id="cancel-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+    <div style="background: var(--bg-surface); padding: 40px; border-radius: var(--radius-xl); max-width: 450px; width: 100%; border: 1px solid var(--border-color); text-align: center; position: relative;">
+        <i class="ph ph-x" style="position: absolute; top: 20px; right: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="closeCancelModal()"></i>
+        
+        <i class="ph-fill ph-warning-circle" style="font-size: 48px; color: var(--danger); margin-bottom: 20px;"></i>
+        <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 12px;">Hủy đặt sân?</h2>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Bạn có chắc chắn muốn hủy lượt đặt sân này? Hành động này không thể hoàn tác.</p>
+        
+        <input type="text" id="cancel-reason" class="form-control" placeholder="Lý do hủy (bắt buộc)" style="margin-bottom: 24px;" required>
+
+        <div style="display: flex; gap: 12px;">
+            <button onclick="closeCancelModal()" class="btn btn-outline" style="flex: 1; padding: 14px; font-size: 16px;">Không</button>
+            <button onclick="submitCancel()" class="btn btn-primary" style="flex: 1; padding: 14px; font-size: 16px; background: var(--danger);">Xác nhận Hủy</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeRatingBookingId = null;
+    let activeCancelBookingId = null;
+    let selectedRating = 4;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const token = localStorage.getItem('token');
+        if(!token) {
+            window.location.href = '/login';
+            return;
+        }
+        await fetchMyBookings();
+
+        // Rating Star interactions
+        const stars = document.querySelectorAll('.rating-star');
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                selectedRating = parseInt(this.getAttribute('data-val'));
+                updateStarsUI();
+            });
+        });
+    });
+
+    function updateStarsUI() {
+        const stars = document.querySelectorAll('.rating-star');
+        stars.forEach(star => {
+            const val = parseInt(star.getAttribute('data-val'));
+            if(val <= selectedRating) {
+                star.style.color = '#f59e0b';
+            } else {
+                star.style.color = 'var(--border-color)';
+            }
+        });
+    }
+
+    async function fetchMyBookings() {
+        const token = localStorage.getItem('token');
+        try {
+            const res = await fetch('/api/bookings/my-bookings', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            
+            document.getElementById('loading').style.display = 'none';
+
+            if (res.ok && data.success) {
+                renderBookings(data.data);
+            } else {
+                showAlert('danger', 'Lỗi khi tải dữ liệu: ' + data.message);
+            }
+        } catch (err) {
+            console.error(err);
+            document.getElementById('loading').style.display = 'none';
+            showAlert('danger', 'Lỗi kết nối server.');
+        }
+    }
+
+    function renderBookings(bookings) {
+        const list = document.getElementById('bookings-list');
+        const emptyState = document.getElementById('empty-state');
+        
+        list.innerHTML = '';
+        if (bookings.length === 0) {
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        bookings.forEach(b => {
+            const priceFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(b.totalPrice || 0);
+            const dateStr = new Date(b.bookingDate).toLocaleDateString('vi-VN');
+            const courtName = b.court ? b.court.courtName : 'Sân đã xóa';
+            
+            // Status Logic
+            let statusBadge = '';
+            let actionBtn = '';
+
+            if (b.status === 'pending' || b.status === 'confirmed') {
+                statusBadge = `<span style="background: rgba(16, 185, 129, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;">Sắp tới</span>`;
+                actionBtn = `<button onclick="openCancelModal('${b._id}')" class="btn btn-outline" style="border-color: var(--danger); color: var(--danger); font-size: 14px; padding: 6px 16px;">Hủy đặt sân</button>`;
+            } else if (b.status === 'completed') {
+                statusBadge = `<span style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;">Đã hoàn thành</span>`;
+                actionBtn = `<button onclick="openRatingModal('${b._id}', '${courtName.replace(/'/g, "\\'")}')" class="btn btn-primary" style="font-size: 14px; padding: 6px 16px;"><i class="ph-fill ph-star"></i> Đánh giá</button>`;
+            } else if (b.status === 'cancelled') {
+                statusBadge = `<span style="background: rgba(239, 68, 68, 0.1); color: var(--danger); padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;">Đã hủy</span>`;
+            }
+
+            // Payment Logic
+            let payBadgeColor = b.paymentStatus === 'paid' ? 'var(--success)' : (b.paymentStatus === 'refunded' ? '#94a3b8' : '#f59e0b');
+            let payBadgeText = b.paymentStatus === 'paid' ? 'Đã thanh toán' : (b.paymentStatus === 'refunded' ? 'Đã hoàn tiền' : 'Chưa thanh toán');
+
+            const item = document.createElement('div');
+            item.style.cssText = `
+                background: var(--bg-surface);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-lg);
+                padding: 24px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px;
+                justify-content: space-between;
+                align-items: center;
+            `;
+
+            item.innerHTML = `
+                <div>
+                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 8px;">
+                        <h4 style="font-size: 18px; font-weight: 700;">${courtName}</h4>
+                        ${statusBadge}
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 4px;">
+                        <i class="ph ph-calendar"></i> ${dateStr} &nbsp;&bull;&nbsp; 
+                        <i class="ph ph-clock"></i> ${b.startTime} - ${b.endTime}
+                    </p>
+                    <p style="color: var(--text-muted); font-size: 14px;">Mã đặt sân: <span style="font-family: monospace;">${b._id}</span></p>
+                </div>
+                
+                <div style="text-align: right;">
+                    <p style="font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">${priceFormatted}</p>
+                    <p style="font-size: 13px; margin-bottom: 12px; color: ${payBadgeColor};"><i class="ph-fill ph-circle"></i> ${payBadgeText}</p>
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                        ${actionBtn}
+                        ${b.paymentStatus === 'unpaid' && b.status !== 'cancelled' ? `<button onclick="makePayment('${b._id}', ${b.totalPrice})" class="btn btn-outline" style="font-size: 14px; padding: 6px 16px;">Thanh toán</button>` : ''}
+                    </div>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    function openCancelModal(id) {
+        activeCancelBookingId = id;
+        document.getElementById('cancel-modal').style.display = 'flex';
+        document.getElementById('cancel-reason').value = '';
+    }
+
+    function closeCancelModal() {
+        activeCancelBookingId = null;
+        document.getElementById('cancel-modal').style.display = 'none';
+    }
+
+    async function submitCancel() {
+        const reason = document.getElementById('cancel-reason').value.trim();
+        if(!reason) {
+            alert('Vui lòng nhập lý do hủy sân.');
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        try {
+            const res = await fetch(`/api/bookings/${activeCancelBookingId}/cancel`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ cancelReason: reason })
+            });
+
+            closeCancelModal();
+
+            if (res.ok) {
+                showAlert('success', 'Đã hủy đặt sân thành công.');
+                document.getElementById('loading').style.display = 'block';
+                await fetchMyBookings();
+            } else {
+                const data = await res.json();
+                showAlert('danger', data.message || 'Lỗi khi hủy đặt sân.');
+            }
+        } catch(err) {
+            showAlert('danger', 'Lỗi kết nối máy chủ.');
+        }
+    }
+
+    async function makePayment(bookingId, amount) {
+        // Mocking a payment directly to `/api/payments`
+        const token = localStorage.getItem('token');
+        try {
+            const res = await fetch('/api/payments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({
+                    booking: bookingId,
+                    amount: amount,
+                    paymentMethod: 'transfer',
+                    notes: 'Thanh toán trễ qua lịch sử'
+                })
+            });
+
+            if (res.ok) {
+                showAlert('success', 'Bạn đã gửi yêu cầu thanh toán (chuyển khoản) thành công! Quản trị viên sẽ xác nhận sau.');
+                document.getElementById('loading').style.display = 'block';
+                await fetchMyBookings(); // Note: status will still be 'unpaid' until Admin approves in backend
+            } else {
+                showAlert('danger', 'Không thể tạo thanh toán lúc này.');
+            }
+        } catch(err) {
+            showAlert('danger', 'Lỗi kết nối.');
+        }
+    }
+
+    function openRatingModal(id, courtName) {
+        activeRatingBookingId = id;
+        document.getElementById('rating-court-name').innerText = courtName;
+        document.getElementById('rating-modal').style.display = 'flex';
+        selectedRating = 5; // default 5 stars
+        updateStarsUI();
+        document.getElementById('rating-comments').value = '';
+    }
+
+    function closeRatingModal() {
+        activeRatingBookingId = null;
+        document.getElementById('rating-modal').style.display = 'none';
+    }
+
+    function submitRating() {
+        const comments = document.getElementById('rating-comments').value;
+        const star = selectedRating;
+        
+        // Mock feedback API submission since it does not exist in backend yet
+        console.log(`Submitted review for Booking ${activeRatingBookingId}: ${star} Stars. Comment: ${comments}`);
+        
+        closeRatingModal();
+        showAlert('success', 'Cảm ơn bạn! Đánh giá đã được ghi nhận.');
+    }
+</script>
+
+<style>
+    .section { padding: 40px 24px; }
+    textarea.form-control:focus {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+</style>
+
+<%- include('partials/footer') %>

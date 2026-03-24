@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Staff Dashboard' %></title>
+    <!-- CSS Tích hợp Dark Mode Toàn cục -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a; --bg-surface: #1e293b;
+            --primary: #10b981; --primary-hover: #059669;
+            --text-main: #f8fafc; --text-muted: #94a3b8;
+            --border-color: #334155;
+            --danger: #ef4444; --success: #22c55e; --warning: #f59e0b;
+            --radius-md: 8px; --radius-lg: 12px;
+            font-family: 'Inter', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px; background: #1e293b; border-right: 1px solid #334155;
+            display: flex; flex-direction: column; padding: 24px 0;
+        }
+        .sidebar-brand {
+            font-size: 24px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px;
+            padding: 0 24px 32px; border-bottom: 1px solid #334155; margin-bottom: 24px; text-decoration: none;
+        }
+        .nav-item {
+            padding: 12px 24px; display: flex; align-items: center; gap: 12px; color: #94a3b8;
+            font-weight: 500; text-decoration: none; transition: 0.3s; cursor: pointer; border-left: 3px solid transparent;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(16, 185, 129, 0.1); color: #10b981; border-left-color: #10b981;
+        }
+        
+        /* Main */
+        .main-content {
+            flex: 1; display: flex; flex-direction: column; overflow: hidden;
+        }
+        .header {
+            height: 70px; background: #1e293b; border-bottom: 1px solid #334155;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+        }
+        .content-area {
+            flex: 1; padding: 32px; overflow-y: auto;
+        }
+        
+        /* Components */
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 16px; border-bottom: 1px solid #334155; }
+        th { color: #94a3b8; font-weight: 600; font-size: 14px; text-transform: uppercase; }
+        
+        .btn { padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border: none; font-size: 14px; color: white;}
+        .btn-primary { background: #10b981; }
+        .btn-outline { background: transparent; border: 1px solid #334155; color: #f8fafc; }
+        .btn-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .btn-success { background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); }
+        
+        .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .badge-info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+
+        .form-control { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #fff; margin-bottom: 16px; font-family: inherit;}
+        
+        /* Tab system */
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.8); z-index:100; align-items:center; justify-content:center; }
+        .modal-content { background: #1e293b; padding: 32px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #334155; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="/" class="sidebar-brand">
+            <i class="ph-fill ph-shield-check" style="color: #10b981;"></i> Staff Panel
+        </a>
+        <div class="nav-item active" data-tab="tab-bookings">
+            <i class="ph ph-calendar"></i> Quản lý Đặt sân
+        </div>
+        <div class="nav-item" data-tab="tab-customers">
+            <i class="ph ph-users"></i> Quản lý Khách hàng
+        </div>
+        <div class="nav-item" data-tab="tab-payments">
+            <i class="ph ph-credit-card"></i> Giao dịch Thanh toán
+        </div>
+        <div class="nav-item" data-tab="tab-profile">
+            <i class="ph ph-user-circle"></i> Hồ sơ Staff
+        </div>
+        <div style="flex:1;"></div>
+        <div class="nav-item" onclick="handleLogout()" style="color: #ef4444;">
+            <i class="ph ph-sign-out"></i> Đăng xuất
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h2 id="header-title" style="font-size: 20px; font-weight: 600;">Quản lý Đặt sân</h2>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span id="staff-name" style="font-weight: 500; color: #94a3b8;">Loading...</span>
+                <i class="ph-fill ph-user-circle" style="font-size: 32px; color: #10b981;"></i>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <!-- Bookings Tab -->
+            <div id="tab-bookings" class="tab-pane active">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                    <div>
+                        <h3 style="font-size: 24px;">Lịch đặt sân</h3>
+                        <p style="color: #94a3b8;">Xác nhận Check-in/out và đặt sân trực tiếp</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openDirectBookingModal()"><i class="ph ph-plus"></i> Đặt sân trực tiếp</button>
+                </div>
+
+                <div class="card table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã Hóa Đơn</th>
+                                <th>Khách Hàng</th>
+                                <th>Sân & Thời Gian</th>
+                                <th>Trạng Thái</th>
+                                <th>Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-tbody">
+                            <tr><td colspan="5" style="text-align:center;">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers Tab -->
+            <div id="tab-customers" class="tab-pane">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                    <div>
+                        <h3 style="font-size: 24px;">Khách hàng</h3>
+                        <p style="color: #94a3b8;">Quản lý thông tin khách hàng trên hệ thống</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openCreateCustomerModal()"><i class="ph ph-user-plus"></i> Thêm khách hàng</button>
+                </div>
+                <div class="card table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Họ Tên</th>
+                                <th>Email</th>
+                                <th>Số Điện Thoại</th>
+                                <th>Vai Trò</th>
+                                <th>Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payments Tab -->
+            <div id="tab-payments" class="tab-pane">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                    <div>
+                        <h3 style="font-size: 24px;">Giao dịch</h3>
+                        <p style="color: #94a3b8;">Theo dõi dòng tiền thanh toán</p>
+                    </div>
+                </div>
+                <div class="card table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã GD</th>
+                                <th>Khách hàng</th>
+                                <th>Số tiền</th>
+                                <th>Phương thức</th>
+                                <th>Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="tab-profile" class="tab-pane">
+                <div class="card" style="max-width: 500px; margin: 0 auto;">
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 24px; border-bottom: 1px solid #334155; padding-bottom: 12px;">Thông tin Nhân viên</h3>
+                    <form id="staff-profile-form">
+                        <label>Họ tên</label>
+                        <input type="text" id="prof-name" class="form-control" required>
+                        <label>Điện thoại</label>
+                        <input type="text" id="prof-phone" class="form-control" required>
+                        <button type="submit" class="btn btn-primary">Cập nhật Hồ sơ</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal: Direct Booking -->
+    <div id="direct-booking-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <h3 style="font-size: 20px;">Đặt sân Trực tiếp (Walk-in)</h3>
+                <i class="ph ph-x" style="cursor: pointer; font-size: 20px;" onclick="closeModals()"></i>
+            </div>
+            <form id="direct-booking-form">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label>Tên Khách lẻ</label>
+                        <input type="text" id="db-name" class="form-control" required>
+                    </div>
+                    <div>
+                        <label>SĐT Khách</label>
+                        <input type="text" id="db-phone" class="form-control" required>
+                    </div>
+                </div>
+                
+                <label>Sân bóng (ID)</label>
+                <!-- Dùng text input vì chưa có API GET riêng cho dashboard, nhập Court ID -->
+                <input type="text" id="db-court" class="form-control" placeholder="ID Sân bóng..." required>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label>Ngày</label>
+                        <input type="date" id="db-date" class="form-control" required>
+                    </div>
+                    <div>
+                        <label>Thời lượng (Giờ)</label>
+                        <input type="number" id="db-duration" class="form-control" value="1" min="1" required>
+                    </div>
+                    <div>
+                        <label>Giờ Bắt Đầu</label>
+                        <input type="time" id="db-start" class="form-control" required>
+                    </div>
+                    <div>
+                        <label>Giờ Kết Thúc</label>
+                        <input type="time" id="db-end" class="form-control" required>
+                    </div>
+                </div>
+
+                <label>Tổng thu (VND)</label>
+                <input type="number" id="db-price" class="form-control" value="300000" required>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Tạo Phiếu Đặt Sân</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        const AUTH_TOKEN = localStorage.getItem('token');
+        if(!AUTH_TOKEN) window.location.href = '/login';
+
+        // Tab Navigation
+        const tabs = document.querySelectorAll('.nav-item[data-tab]');
+        const panes = document.querySelectorAll('.tab-pane');
+        const headerTitle = document.getElementById('header-title');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                panes.forEach(p => p.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                headerTitle.innerText = tab.innerText.trim();
+
+                // Load data based on tab
+                if(tab.dataset.tab === 'tab-bookings') loadBookings();
+                if(tab.dataset.tab === 'tab-customers') loadCustomers();
+                if(tab.dataset.tab === 'tab-payments') loadPayments();
+                if(tab.dataset.tab === 'tab-profile') loadProfile();
+            });
+        });
+
+        // Utilities
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+        }
+
+        function handleLogout() {
+            localStorage.clear();
+            window.location.href = '/login';
+        }
+
+        async function fetchAPI(url, options = {}) {
+            options.headers = { ...options.headers, 'Authorization': `Bearer ${AUTH_TOKEN}`, 'Content-Type': 'application/json' };
+            const res = await fetch(url, options);
+            if(res.status === 401 || res.status === 403) {
+                alert('Khôi phục phiên hoặc bạn không có quyền Staff!');
+                handleLogout();
+            }
+            return res.json();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            document.getElementById('staff-name').innerText = user.fullName || 'Staff';
+            if(user.role !== 'staff' && user.role !== 'admin') {
+                alert('Chỉ nhân viên (Staff) mới được truy cập!');
+                window.location.href = '/';
+            }
+            loadBookings(); // First load
+        });
+
+        // 1. Manage Bookings (UC-05)
+        async function loadBookings() {
+            const res = await fetchAPI('/api/staff/bookings');
+            const tbody = document.getElementById('bookings-tbody');
+            tbody.innerHTML = '';
+            
+            if(res.success && res.data.length > 0) {
+                res.data.forEach(b => {
+                    const priceFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(b.totalPrice);
+                    let actBtns = '';
+                    let badge = '';
+
+                    if(b.status === 'pending' || b.status === 'confirmed') {
+                        badge = `<span class="badge badge-info">Sắp tới</span>`;
+                        if(!b.checkInTime) {
+                            actBtns += `<button onclick="actionBooking('${b._id}', 'check-in')" class="btn btn-success"><i class="ph ph-sign-in"></i> Check-in</button> `;
+                        } else if(!b.checkOutTime) {
+                            badge = `<span class="badge badge-warning">Đang đá</span>`;
+                            actBtns += `<button onclick="actionBooking('${b._id}', 'check-out')" class="btn btn-outline" style="border-color:#f59e0b; color:#f59e0b;"><i class="ph ph-sign-out"></i> Check-out</button>`;
+                        }
+                    } else if (b.status === 'completed') {
+                        badge = `<span class="badge badge-success">Hoàn thành</span>`;
+                    } else {
+                        badge = `<span class="badge badge-danger">Đã Hủy</span>`;
+                    }
+
+                    const row = `<tr>
+                        <td><small style="font-family:monospace;">${b._id}</small></td>
+                        <td>${b.notes && b.notes.includes('Khách lẻ') ? b.notes : (b.user ? b.user.fullName : 'Xóa')}</td>
+                        <td>${b.court ? b.court.courtName : '?'} <br><small>${new Date(b.bookingDate).toLocaleDateString()} | ${b.startTime} - ${b.endTime}</small></td>
+                        <td>${badge}</td>
+                        <td>${actBtns}</td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Trống</td></tr>';
+            }
+        }
+
+        async function actionBooking(id, action) {
+            if(!confirm(`Xác nhận ${action} cho booking này?`)) return;
+            const res = await fetchAPI(`/api/staff/bookings/${id}/${action}`, { method: 'PUT' });
+            if(res.success) { alert('Thành công!'); loadBookings(); } else alert(res.message);
+        }
+
+        function openDirectBookingModal() {
+            document.getElementById('direct-booking-modal').style.display = 'flex';
+        }
+
+        document.getElementById('direct-booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                customerInfo: { fullName: document.getElementById('db-name').value, phone: document.getElementById('db-phone').value },
+                court: document.getElementById('db-court').value,
+                bookingDate: document.getElementById('db-date').value,
+                startTime: document.getElementById('db-start').value,
+                endTime: document.getElementById('db-end').value,
+                duration: document.getElementById('db-duration').value,
+                totalPrice: document.getElementById('db-price').value
+            };
+            const res = await fetchAPI('/api/staff/bookings/direct', { method: 'POST', body: JSON.stringify(payload) });
+            if(res.success) {
+                alert('Tạo hóa đơn sân thành công!');
+                closeModals(); loadBookings();
+            } else alert(res.message);
+        });
+
+        // 2. Manage Customers
+        async function loadCustomers() {
+            const res = await fetchAPI('/api/staff/customers');
+            const tbody = document.getElementById('customers-tbody');
+            tbody.innerHTML = '';
+            if(res.success) {
+                res.data.forEach(c => {
+                    tbody.innerHTML += `<tr>
+                        <td>${c.fullName || c.username}</td><td>${c.email}</td><td>${c.phone||'N/A'}</td>
+                        <td><span class="badge badge-info">${c.role}</span></td>
+                        <td><button onclick="deleteCustomer('${c._id}')" class="btn btn-danger"><i class="ph ph-trash"></i></button></td>
+                    </tr>`;
+                });
+            }
+        }
+
+        async function deleteCustomer(id) {
+            if(!confirm('Xóa KH? (Cần Quyền Admin theo Backend)')) return;
+            const res = await fetchAPI(`/api/users/${id}`, { method: 'DELETE' });
+            if(res.success) loadCustomers(); else alert(res.message); // Có thể lỗi 403
+        }
+        function openCreateCustomerModal() { alert('Vui lòng vào trang Đăng ký (Public) để tạo hoặc dùng Admin panel.'); }
+
+        // 3. Manage Payments
+        async function loadPayments() {
+            const res = await fetchAPI('/api/staff/payments');
+            const tbody = document.getElementById('payments-tbody');
+            tbody.innerHTML = '';
+            if(res.success) {
+                res.data.forEach(p => {
+                    const price = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(p.amount);
+                    const badge = p.paymentStatus === 'completed' ? `<span class="badge badge-success">Hoàn thành</span>` : `<span class="badge badge-warning">Đang chờ</span>`;
+                    tbody.innerHTML += `<tr>
+                        <td><small>${p._id}</small></td>
+                        <td>${p.user ? p.user.fullName : 'N/A'}</td>
+                        <td style="color:#10b981; font-weight:600;">${price}</td>
+                        <td>${p.paymentMethod.toUpperCase()}</td>
+                        <td>${badge}</td>
+                    </tr>`;
+                });
+            }
+        }
+
+        // 4. Staff Profile
+        async function loadProfile() {
+            const res = await fetchAPI('/api/staff/profile');
+            if(res.success) {
+                document.getElementById('prof-name').value = res.data.fullName || '';
+                document.getElementById('prof-phone').value = res.data.phone || '';
+            }
+        }
+
+        document.getElementById('staff-profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = { fullName: document.getElementById('prof-name').value, phone: document.getElementById('prof-phone').value };
+            const res = await fetchAPI('/api/staff/profile', { method: 'PUT', body: JSON.stringify(payload) });
+            if(res.success) alert('Đã cập nhật Profile Staff!'); else alert(res.message);
+        });
+    </script>
+</body>
+</html>

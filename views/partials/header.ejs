@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'SportZone' %></title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <i class="ph-fill ph-soccer-ball"></i>
+                SportZone
+            </a>
+            <div class="navbar-nav" id="nav-actions">
+                <a href="/" class="nav-link">Trang chủ</a>
+                <a href="/pitches" class="nav-link">Danh sách sân</a>
+                <a href="/login" class="nav-link" id="nav-login">Đăng nhập</a>
+                <a href="/register" class="btn btn-primary" id="nav-register">Đăng ký ngay</a>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const userStr = localStorage.getItem('user');
+            
+            if (token && userStr) {
+                try {
+                    const user = JSON.parse(userStr);
+                    const navActions = document.getElementById('nav-actions');
+                    
+                    let dashboardLink = '';
+                    if (user.role === 'admin') {
+                        dashboardLink = '<a href="/admin-dashboard" class="nav-link" style="color:#3b82f6; font-weight:700;"><i class="ph-fill ph-crown"></i> Admin Panel</a>';
+                    } else if (user.role === 'staff') {
+                        dashboardLink = '<a href="/staff-dashboard" class="nav-link" style="color:var(--primary); font-weight:700;"><i class="ph-fill ph-shield-check"></i> Staff Panel</a>';
+                    }
+
+                    // Replace auth buttons with user profile/logout
+                    navActions.innerHTML = `
+                        <a href="/" class="nav-link">Trang chủ</a>
+                        <a href="/pitches" class="nav-link">Danh sách sân</a>
+                        <a href="/bookings" class="nav-link">Lịch sử đặt sân</a>
+                        ${dashboardLink}
+                        <div class="nav-user-dropdown" style="position: relative; margin-left:14px; display: flex; align-items:center; gap: 10px;">
+                            <a href="/profile" class="nav-link" style="display:flex; align-items:center; gap:6px;">
+                                <i class="ph-fill ph-user-circle" style="font-size:24px; color:var(--primary);"></i>
+                                <span style="font-weight: 600;">${user.username || user.fullName}</span>
+                            </a>
+                            <button onclick="handleLogout()" class="btn btn-outline" style="padding: 6px 12px; font-size: 13px; margin-left: 8px;">
+                                <i class="ph ph-sign-out"></i> Đăng xuất
+                            </button>
+                        </div>
+                    `;
+                } catch(e) {}
+            }
+        });
+
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+
+    <!-- Main Content wrapper -->
+    <main class="main-content">

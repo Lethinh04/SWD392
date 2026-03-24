@@ -1,0 +1,293 @@
+<%- include('partials/header') %>
+
+<div class="container section">
+    <div style="margin-bottom: 40px;">
+        <h2 style="font-size: 32px; font-weight: 700; background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Hồ sơ cá nhân</h2>
+        <p style="color: var(--text-muted); margin-top: 8px;">Quản lý thông tin tài khoản và bảo mật</p>
+    </div>
+
+    <!-- Alert placeholder -->
+    <div id="global-alert" class="alert"></div>
+
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: start;" class="profile-layout">
+        
+        <!-- Sidebar Navigation (Optional purely visual) -->
+        <div style="background: var(--bg-surface); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-color);">
+            <div style="padding: 24px; text-align: center; border-bottom: 1px solid var(--border-color);">
+                <i class="ph-fill ph-user-circle" style="font-size: 80px; color: var(--primary);"></i>
+                <h3 id="display-name" style="font-size: 18px; font-weight: 700; margin-top: 12px;">Đang tải...</h3>
+                <p id="display-email" style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">---</p>
+            </div>
+            <div style="padding: 12px 0;">
+                <a href="#info" class="profile-nav-link active">
+                    <i class="ph ph-identification-card"></i> Thông tin cá nhân
+                </a>
+                <a href="#security" class="profile-nav-link">
+                    <i class="ph ph-shield-check"></i> Đổi mật khẩu
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div>
+            <!-- Update Profile Form -->
+            <div id="info" style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 32px; border: 1px solid var(--border-color); margin-bottom: 32px;">
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">Cập nhật thông tin</h3>
+                
+                <form id="profile-form">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">Tên đăng nhập (Username)</label>
+                            <input type="text" id="username" class="form-control" disabled style="background: rgba(15, 23, 42, 0.8); cursor: not-allowed; color: var(--text-muted);">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="email" class="form-control" disabled style="background: rgba(15, 23, 42, 0.8); cursor: not-allowed; color: var(--text-muted);">
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <label class="form-label">Họ và tên</label>
+                        <input type="text" id="fullName" class="form-control" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;" class="mt-4">
+                        <div class="form-group">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" id="phone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Địa chỉ</label>
+                            <input type="text" id="address" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="mt-4" style="text-align: right;">
+                        <button type="submit" class="btn btn-primary" style="padding: 10px 24px;">Lưu Thay Đổi</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Change Password Form -->
+            <div id="security" style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 32px; border: 1px solid var(--border-color);">
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">Đổi mật khẩu</h3>
+                
+                <form id="password-form">
+                    <div class="form-group">
+                        <label class="form-label">Mật khẩu hiện tại</label>
+                        <div style="position: relative;">
+                            <i class="ph ph-lock-key" style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted);"></i>
+                            <input type="password" id="currentPassword" class="form-control" required style="padding-left: 40px;">
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <label class="form-label">Mật khẩu mới</label>
+                        <div style="position: relative;">
+                            <i class="ph ph-shield-check" style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted);"></i>
+                            <input type="password" id="newPassword" class="form-control" required style="padding-left: 40px;">
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <label class="form-label">Xác nhận mật khẩu mới</label>
+                        <div style="position: relative;">
+                            <i class="ph ph-check-square" style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted);"></i>
+                            <input type="password" id="confirmNewPassword" class="form-control" required style="padding-left: 40px;">
+                        </div>
+                    </div>
+
+                    <div class="mt-4" style="text-align: right;">
+                        <button type="submit" class="btn btn-outline" style="border-color: var(--danger); color: var(--danger);">Đổi Mật Khẩu</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+            return;
+        }
+
+        // Fetch user data
+        await fetchProfile();
+        
+        // Setup form submissions
+        document.getElementById('profile-form').addEventListener('submit', handleUpdateProfile);
+        document.getElementById('password-form').addEventListener('submit', handleChangePassword);
+    });
+
+    async function fetchProfile() {
+        const token = localStorage.getItem('token');
+        try {
+            const res = await fetch('/api/auth/me', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            
+            if (res.ok && data.success) {
+                const user = data.data;
+                // Update UI Display
+                document.getElementById('display-name').innerText = user.fullName || user.username;
+                document.getElementById('display-email').innerText = user.email;
+
+                // Update Form Fields
+                document.getElementById('username').value = user.username;
+                document.getElementById('email').value = user.email;
+                document.getElementById('fullName').value = user.fullName || '';
+                document.getElementById('phone').value = user.phone || '';
+                document.getElementById('address').value = user.address || '';
+            } else {
+                showAlert('danger', 'Không thể lấy thông tin. Vui lòng đăng nhập lại.');
+                localStorage.removeItem('token');
+                setTimeout(() => window.location.href = '/login', 2000);
+            }
+        } catch (err) {
+            console.error(err);
+            showAlert('danger', 'Lỗi kết nối server.');
+        }
+    }
+
+    async function handleUpdateProfile(e) {
+        e.preventDefault();
+        const btn = this.querySelector('button[type="submit"]');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Đang lưu...';
+        btn.disabled = true;
+
+        const token = localStorage.getItem('token');
+        const fullName = document.getElementById('fullName').value;
+        const phone = document.getElementById('phone').value;
+        const address = document.getElementById('address').value;
+
+        try {
+            const res = await fetch('/api/auth/profile', {
+                method: 'PUT',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ fullName, phone, address })
+            });
+
+            const data = await res.json();
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+
+            if (res.ok && data.success) {
+                showAlert('success', 'Cập nhật hồ sơ thành công!');
+                // Update UI
+                document.getElementById('display-name').innerText = fullName || data.data.username;
+                // update local storage user if needed
+                const currentUser = JSON.parse(localStorage.getItem('user'));
+                currentUser.fullName = fullName;
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                window.location.reload(); // update header
+            } else {
+                showAlert('danger', data.message || 'Cập nhật thất bại.');
+            }
+        } catch (err) {
+            console.error(err);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            showAlert('danger', 'Lỗi kết nối server.');
+        }
+    }
+
+    async function handleChangePassword(e) {
+        e.preventDefault();
+        
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+        if (newPassword !== confirmNewPassword) {
+            showAlert('danger', 'Mật khẩu mới không khớp!');
+            return;
+        }
+
+        const btn = this.querySelector('button[type="submit"]');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Đang xử lý...';
+        btn.disabled = true;
+
+        const token = localStorage.getItem('token');
+
+        try {
+            const res = await fetch('/api/auth/change-password', {
+                method: 'PUT',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ currentPassword, newPassword })
+            });
+
+            const data = await res.json();
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+
+            if (res.ok && data.success) {
+                showAlert('success', 'Đổi mật khẩu thành công!');
+                e.target.reset(); // clear form
+            } else {
+                showAlert('danger', data.message || 'Thay đổi mật khẩu thất bại.');
+            }
+        } catch (err) {
+            console.error(err);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            showAlert('danger', 'Lỗi kết nối server.');
+        }
+    }
+
+    // Simple scrollspy behavior for nav links (optional interactivity)
+    const links = document.querySelectorAll('.profile-nav-link');
+    links.forEach(link => {
+        link.addEventListener('click', function(e) {
+            links.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+
+<style>
+    .section { padding: 40px 24px; }
+    
+    .profile-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 24px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 500;
+        transition: var(--transition);
+        border-left: 3px solid transparent;
+    }
+    
+    .profile-nav-link:hover {
+        background: rgba(15, 23, 42, 0.4);
+        color: var(--text-main);
+    }
+    
+    .profile-nav-link.active {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--primary);
+        border-left-color: var(--primary);
+    }
+    
+    @media (max-width: 900px) {
+        .profile-layout {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<%- include('partials/footer') %>

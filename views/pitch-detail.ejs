@@ -1,0 +1,338 @@
+<%- include('partials/header') %>
+
+<div class="container section">
+    <!-- Breadcrumb & Back -->
+    <div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+        <a href="/pitches" style="display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--text-muted); text-decoration: none;">
+            <i class="ph ph-arrow-left" style="font-size: 18px;"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <!-- Alert placeholder -->
+    <div id="global-alert" class="alert"></div>
+
+    <!-- Loading State -->
+    <div id="loading" style="text-align: center; padding: 60px 0;">
+        <i class="ph ph-spinner ph-spin" style="font-size: 40px; color: var(--primary);"></i>
+        <p style="margin-top: 16px; color: var(--text-muted);">Đang tải chi tiết sân...</p>
+    </div>
+
+    <!-- Pitch Detail View -->
+    <div id="pitch-detail" style="display: none;">
+        <div style="display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start;">
+            
+            <!-- Left side: Images & Info -->
+            <div>
+                <!-- Image Gallery (Placeholder for first image) -->
+                <div id="pitch-image" style="width: 100%; height: 400px; background-color: var(--bg-surface); border-radius: var(--radius-lg); background-position: center; background-size: cover; background-repeat: no-repeat; margin-bottom: 24px; border: 1px solid var(--border-color);"></div>
+
+                <div style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 32px; border: 1px solid var(--border-color);">
+                    <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+                        <span id="pitch-type" style="background: rgba(16, 185, 129, 0.1); color: var(--primary); padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;">Sân ? người</span>
+                        <span id="pitch-status" style="background: rgba(34, 197, 94, 0.1); color: var(--success); padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;">Trạng thái</span>
+                    </div>
+
+                    <h1 id="pitch-name" style="font-size: 32px; font-weight: 800; margin-bottom: 12px; line-height: 1.2;">Tên Sân</h1>
+                    
+                    <p style="color: var(--text-muted); font-size: 16px; margin-bottom: 32px; display: flex; align-items: flex-start; gap: 8px;">
+                        <i class="ph-fill ph-map-pin" style="color: var(--primary); font-size: 20px;"></i>
+                        <span id="pitch-location">Địa chỉ chi tiết</span>
+                    </p>
+
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">Mô tả sân</h3>
+                    <p id="pitch-description" style="color: var(--text-muted); line-height: 1.7; margin-bottom: 32px;">Hiện chưa có mô tả chi tiết cho sân bóng này.</p>
+
+                    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">Tiện ích đi kèm</h3>
+                    <div id="pitch-facilities" style="display: flex; flex-wrap: wrap; gap: 12px;">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right side: Booking Card -->
+            <div style="position: sticky; top: 100px;">
+                <div style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 32px; border: 1px solid var(--border-color); box-shadow: var(--shadow-xl);">
+                    <h3 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">Đặt sân ngay</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 14px;">Chọn thời gian để giữ chỗ cho đội của bạn</p>
+                    
+                    <div style="background: rgba(15, 23, 42, 0.5); padding: 20px; border-radius: var(--radius-md); margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.05);">
+                        <span style="color: var(--text-muted); font-size: 15px;">Giá thuê mỗi giờ</span>
+                        <div style="text-align: right;">
+                            <div id="pitch-price" style="font-size: 24px; font-weight: 800; color: var(--primary);">0 ₫</div>
+                        </div>
+                    </div>
+
+                    <form id="booking-form">
+                        <div class="form-group">
+                            <label class="form-label">Chọn Ngày</label>
+                            <input type="date" id="bookingDate" class="form-control" required style="color-scheme: dark;">
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div class="form-group">
+                                <label class="form-label">Giờ bắt đầu</label>
+                                <input type="time" id="startTime" class="form-control" required style="color-scheme: dark;">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Giờ kết thúc</label>
+                                <input type="time" id="endTime" class="form-control" required style="color-scheme: dark;">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Ghi chú (Tùy chọn)</label>
+                            <input type="text" id="notes" class="form-control" placeholder="Yêu cầu thêm...">
+                        </div>
+
+                        <div id="calc-price-wrap" style="display: none; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px dashed var(--border-color); padding-top: 16px;">
+                            <span style="color: var(--text-main); font-weight: 500;">Tổng tạm tính:</span>
+                            <span id="calc-total-price" style="font-size: 20px; font-weight: 700; color: var(--primary);">0 ₫</span>
+                        </div>
+
+                        <button id="btn-book" type="submit" class="btn btn-primary btn-block" style="padding: 16px; font-size: 16px; font-weight: 700;">
+                            <i class="ph-fill ph-calendar-plus"></i> Đặt Sân Tạm Tính
+                        </button>
+                    </form>
+                    
+                    <p style="text-align: center; margin-top: 16px; font-size: 13px; color: var(--text-muted);">
+                        <i class="ph-fill ph-check-circle" style="color: var(--success);"></i> Hủy miễn phí trước 24h
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal (Hidden by default) -->
+    <div id="payment-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div style="background: var(--bg-surface); padding: 40px; border-radius: var(--radius-xl); max-width: 450px; width: 100%; border: 1px solid var(--border-color); text-align: center;">
+            <i class="ph-fill ph-check-circle" style="font-size: 64px; color: var(--success); margin-bottom: 20px;"></i>
+            <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 12px;">Đã Giữ Chỗ Thành Công!</h2>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">Bạn cần thanh toán để hoàn tất quá trình đặt sân.</p>
+            
+            <button onclick="handlePayment()" class="btn btn-primary btn-block" style="padding: 14px; margin-bottom: 12px; font-size: 16px;">
+                <i class="ph ph-credit-card"></i> Thanh Toán / Chuyển khoản
+            </button>
+            <button onclick="window.location.href='/bookings'" class="btn btn-outline btn-block" style="padding: 14px; font-size: 16px;">
+                Thanh toán sau (Lịch sử)
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const PITCH_ID = '<%= pitchId %>';
+    let pitchPricePerHour = 0;
+    let pendingBookingId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const res = await fetch(`/api/courts/${PITCH_ID}`);
+            const data = await res.json();
+            
+            document.getElementById('loading').style.display = 'none';
+
+            if (res.ok && data.success) {
+                pitchPricePerHour = data.data.pricePerHour || 0;
+                renderPitchDetails(data.data);
+            } else {
+                showAlert('danger', 'Không tìm thấy thông tin sân bóng.');
+            }
+        } catch (err) {
+            console.error(err);
+            document.getElementById('loading').style.display = 'none';
+            showAlert('danger', 'Lỗi kết nối server.');
+        }
+
+        // Handle auto-calculate price
+        const startInput = document.getElementById('startTime');
+        const endInput = document.getElementById('endTime');
+        
+        [startInput, endInput].forEach(el => el.addEventListener('change', calculatePrice));
+
+        // Handle Booking submit
+        document.getElementById('booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            if(!token) {
+                showAlert('danger', 'Vui lòng đăng nhập để đặt sân.');
+                setTimeout(() => window.location.href = '/login', 1500);
+                return;
+            }
+
+            const bookingDate = document.getElementById('bookingDate').value;
+            const startTime = startInput.value;
+            const endTime = endInput.value;
+            const notes = document.getElementById('notes').value;
+
+            // calculate duration & price
+            let start = new Date(`1970-01-01T${startTime}:00`);
+            let end = new Date(`1970-01-01T${endTime}:00`);
+            let duration = (end - start) / (1000 * 60 * 60);
+
+            if (duration <= 0) {
+                showAlert('danger', 'Giờ kết thúc phải sau giờ bắt đầu!');
+                return;
+            }
+            
+            let totalPrice = duration * pitchPricePerHour;
+
+            const btn = document.getElementById('btn-book');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Đang xử lý...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        court: PITCH_ID,
+                        bookingDate,
+                        startTime,
+                        endTime,
+                        duration,
+                        totalPrice,
+                        notes
+                    })
+                });
+                const data = await res.json();
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+
+                if (res.ok && data.success) {
+                    pendingBookingId = data.data._id;
+                    // Show payment modal
+                    document.getElementById('payment-modal').style.display = 'flex';
+                } else {
+                    showAlert('danger', data.message || 'Đặt sân thất bại, có thể bị trùng lịch.');
+                }
+            } catch(err) {
+                console.error(err);
+                showAlert('danger', 'Lỗi kết nối máy chủ.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+    });
+
+    function calculatePrice() {
+        const startTime = document.getElementById('startTime').value;
+        const endTime = document.getElementById('endTime').value;
+        if(startTime && endTime) {
+            let start = new Date(`1970-01-01T${startTime}:00`);
+            let end = new Date(`1970-01-01T${endTime}:00`);
+            let duration = (end - start) / (1000 * 60 * 60);
+
+            if (duration > 0) {
+                const totalPrice = duration * pitchPricePerHour;
+                const formatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(totalPrice);
+                document.getElementById('calc-total-price').innerText = formatted;
+                document.getElementById('calc-price-wrap').style.display = 'flex';
+                return;
+            }
+        }
+        document.getElementById('calc-price-wrap').style.display = 'none';
+    }
+
+    async function handlePayment() {
+        if(!pendingBookingId) return;
+        const token = localStorage.getItem('token');
+        const amountText = document.getElementById('calc-total-price').innerText.replace(/\D/g, '');
+        const amount = parseInt(amountText) || 0;
+
+        try {
+            const res = await fetch('/api/payments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({
+                    booking: pendingBookingId,
+                    amount: amount,
+                    paymentMethod: 'transfer',
+                    notes: 'Khách hàng thanh toán chuyển khoản'
+                })
+            });
+
+            const data = await res.json();
+            if(res.ok && data.success) {
+                // assume successful for UI
+                showAlert('success', 'Bạn đã thanh toán thành công!');
+                setTimeout(() => window.location.href = '/bookings', 1500);
+            } else {
+                showAlert('danger', 'Có lỗi khi tạo thanh toán.');
+            }
+        } catch(err) {
+            showAlert('danger', 'Lỗi kết nối máy chủ.');
+        }
+    }
+
+    function renderPitchDetails(pitch) {
+        document.getElementById('pitch-detail').style.display = 'block';
+
+        // Set Main Elements
+        document.getElementById('pitch-name').innerText = pitch.courtName;
+        document.getElementById('pitch-location').innerText = pitch.location;
+        if(pitch.description) document.getElementById('pitch-description').innerText = pitch.description;
+        
+        document.getElementById('pitch-type').innerText = `Sân ${pitch.courtType.replace('vs', ' người')}`;
+        
+        // Status Badge
+        const statusEl = document.getElementById('pitch-status');
+        if (pitch.status === 'available') {
+            statusEl.innerText = 'Đang trống';
+            statusEl.style.color = 'var(--success)';
+            statusEl.style.backgroundColor = 'rgba(34, 197, 94, 0.1)';
+        } else if (pitch.status === 'maintenance') {
+            statusEl.innerText = 'Bảo trì';
+            statusEl.style.color = '#f59e0b';
+            statusEl.style.backgroundColor = 'rgba(245, 158, 11, 0.1)';
+            document.getElementById('btn-book').disabled = true;
+            document.getElementById('btn-book').innerText = 'Sân Đang Bảo Trì';
+        } else {
+            statusEl.innerText = 'Kín lịch';
+            statusEl.style.color = 'var(--danger)';
+            statusEl.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+        }
+
+        // Image
+        const imgUrl = (pitch.images && pitch.images.length > 0) 
+            ? pitch.images[0] 
+            : 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?q=80&w=1200&auto=format&fit=crop';
+        document.getElementById('pitch-image').style.backgroundImage = `url('${imgUrl}')`;
+
+        // Price & Hours
+        const priceFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(pitch.pricePerHour || 0);
+        document.getElementById('pitch-price').innerText = priceFormatted;
+        
+        if (pitch.openingHours) {
+            document.getElementById('pitch-hours').innerText = `${pitch.openingHours.start} - ${pitch.openingHours.end}`;
+        }
+
+        // Facilities (Currently populate just returns IDs or Objects)
+        const facContainer = document.getElementById('pitch-facilities');
+        if (pitch.facilities && pitch.facilities.length > 0) {
+            facContainer.innerHTML = '';
+            pitch.facilities.forEach(fac => {
+                const facName = fac.name || 'Tiện ích'; 
+                // Assumes populate('facilities') worked and returns objects. If it returns IDs, name will be undefined.
+                const el = document.createElement('div');
+                el.style.cssText = 'background: rgba(15, 23, 42, 0.5); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: var(--radius-full); font-size: 14px; font-weight: 500; color: var(--text-main); display: flex; align-items: center; gap: 8px;';
+                el.innerHTML = `<i class="ph ph-check-circle" style="color: var(--primary);"></i> ${facName}`;
+                facContainer.appendChild(el);
+            });
+        } else {
+            facContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 14px;">Chưa có thông tin tiện ích.</span>';
+        }
+    }
+</script>
+
+<style>
+    .section { padding: 40px 24px; }
+    
+    @media (max-width: 900px) {
+        #pitch-detail > div {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<%- include('partials/footer') %>

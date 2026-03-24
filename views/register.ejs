@@ -1,0 +1,140 @@
+<%- include('partials/header') %>
+
+<div class="container auth-wrapper">
+  <div class="auth-card" style="max-width: 550px;"> <!-- Lớn hơn một chút cho form dài -->
+    <div class="auth-header">
+      <h2>Tạo tài khoản mới</h2>
+      <p>Tham gia vào nền tảng quản lý SportZone ngay hôm nay.</p>
+    </div>
+
+    <!-- Alert placeholder -->
+    <div id="global-alert" class="alert"></div>
+
+    <form id="register-form">
+      <div class="form-group">
+        <label class="form-label" for="username">Tên đăng nhập</label>
+        <div style="position: relative;">
+          <i style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted); font-size: 18px;" class="ph ph-user"></i>
+          <input class="form-control" type="text" id="username" name="username" placeholder="Nhập username" required style="padding-left: 40px;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fullName">Họ và tên</label>
+        <div style="position: relative;">
+          <i style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted); font-size: 18px;" class="ph ph-identification-card"></i>
+          <input class="form-control" type="text" id="fullName" name="fullName" placeholder="Nhập đầy đủ họ và tên" required style="padding-left: 40px;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Địa chỉ Email</label>
+        <div style="position: relative;">
+          <i style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted); font-size: 18px;" class="ph ph-envelope-simple"></i>
+          <input class="form-control" type="email" id="email" name="email" placeholder="example@domain.com" required style="padding-left: 40px;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="phone">Số điện thoại</label>
+        <div style="position: relative;">
+          <i style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted); font-size: 18px;" class="ph ph-phone"></i>
+          <input class="form-control" type="text" id="phone" name="phone" placeholder="Nhập số điện thoại" required style="padding-left: 40px;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="address">Địa chỉ</label>
+        <div style="position: relative;">
+          <i style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted); font-size: 18px;" class="ph ph-map-pin"></i>
+          <input class="form-control" type="text" id="address" name="address" placeholder="Nhập địa chỉ của bạn" style="padding-left: 40px;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Mật khẩu</label>
+        <div style="position: relative;">
+          <i style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted); font-size: 18px;" class="ph ph-lock-key"></i>
+          <input class="form-control" type="password" id="password" name="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" required style="padding-left: 40px;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirmPassword">Xác nhận mật khẩu</label>
+        <div style="position: relative;">
+          <i style="position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-muted); font-size: 18px;" class="ph ph-check-square"></i>
+          <input class="form-control" type="password" id="confirmPassword" name="confirmPassword" placeholder="Nhập lại mật khẩu" required style="padding-left: 40px;">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="padding: 12px; font-size: 16px;">
+        <i class="ph ph-user-plus"></i> Đăng ký ngay
+      </button>
+
+      <div class="text-center mt-4">
+        <p style="font-size: 14px; color: var(--text-muted);">
+          Đã có tài khoản? <a href="/login" style="color: var(--primary); font-weight: 500;">Đăng nhập</a>
+        </p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.getElementById('register-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = this.querySelector('button[type="submit"]');
+    const originalText = btn.innerHTML;
+    
+    // Prepare values
+    const username = document.getElementById('username').value;
+    const fullName = document.getElementById('fullName').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const address = document.getElementById('address').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (password !== confirmPassword) {
+      showAlert('danger', 'Mật khẩu và Xác nhận mật khẩu không khớp!');
+      return;
+    }
+
+    btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Đang xử lý...';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          username, email, password, fullName, phone, address 
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        showAlert('success', 'Đăng ký thành công! Đang chuyển trang...');
+        localStorage.setItem('token', data.data.token);
+        localStorage.setItem('user', JSON.stringify(data.data));
+        
+        // redirect
+        setTimeout(() => {
+          window.location.href = '/'; 
+        }, 1500);
+      } else {
+        showAlert('danger', data.message || 'Đăng ký thất bại.');
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    } catch (err) {
+      console.error(err);
+      showAlert('danger', 'Lỗi kết nối server, vui lòng thử lại sau.');
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>

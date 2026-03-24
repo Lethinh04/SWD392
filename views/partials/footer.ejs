@@ -1,0 +1,29 @@
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; <%= new Date().getFullYear() %> SportZone. Nền tảng quản lý sân bóng hàng đầu.</p>
+        </div>
+    </footer>
+
+    <!-- Global Scripts -->
+    <script>
+        // Utilities class for common scripts
+        const showAlert = (type, message) => {
+            const alertEl = document.getElementById('global-alert');
+            if (alertEl) {
+                alertEl.className = `alert alert-${type}`;
+                alertEl.innerHTML = `
+                    <i class="ph ph-${type === 'success' ? 'check-circle' : 'warning-circle'}"></i>
+                    <span style="margin-left: 8px;">${message}</span>
+                `;
+                alertEl.style.display = 'flex';
+                setTimeout(() => {
+                    alertEl.style.display = 'none';
+                }, 5000);
+            }
+        };
+    </script>
+</body>
+</html>
