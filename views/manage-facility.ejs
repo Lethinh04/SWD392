@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Tiện ích | Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --bg-surface: #1e293b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 0;
+        }
+
+        .sidebar-brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 24px 32px;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 24px;
+            text-decoration: none;
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            font-weight: 500;
+            text-decoration: none;
+            transition: 0.3s;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border-left-color: #3b82f6;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            height: 70px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        tr:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            font-size: 14px;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-warning:hover {
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            padding: 32px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+            border: 1px solid #334155;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .close-btn:hover {
+            color: #f8fafc;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #475569;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <a href="/admin-dashboard" class="sidebar-brand">
+            <i class="ph-fill ph-crown" style="color: #3b82f6;"></i> Admin Panel
+        </a>
+        <a href="/admin-dashboard" class="nav-item">
+            <i class="ph ph-soccer-ball"></i> Quản lý Sân bóng
+        </a>
+        <a href="/admin/manage-facilities" class="nav-item active">
+            <i class="ph ph-sparkles"></i> Quản lý Tiện ích
+        </a>
+        <a href="/staff-dashboard" class="nav-item">
+            <i class="ph ph-shield-check"></i> Menu Staff
+        </a>
+        <div style="flex:1;"></div>
+        <div class="nav-item" onclick="handleLogout()" style="color: #ef4444;">
+            <i class="ph ph-sign-out"></i> Đăng xuất
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2 style="font-size: 20px; font-weight: 600;">Quản lý Tiện ích</h2>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span id="admin-name" style="font-weight: 500; color: #94a3b8;">Loading...</span>
+                <i class="ph-fill ph-user-circle" style="font-size: 32px; color: #3b82f6;"></i>
+            </div>
+        </div>
+
+        <div class="content-area scrollbar">
+            <div id="alertContainer" class="alert"></div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div>
+                    <h3 style="font-size: 24px; margin-bottom: 8px;">Danh sách Tiện ích</h3>
+                    <p style="color: #94a3b8;">Xem, thêm mới, cập nhật và quản lý các tiện ích</p>
+                </div>
+                <button class="btn btn-primary" onclick="openFacilityModal()">
+                    <i class="ph ph-plus"></i> Thêm Tiện ích
+                </button>
+            </div>
+
+            <div class="card table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tên Tiện ích</th>
+                            <th>Mô Tả</th>
+                            <th>Biểu Tượng</th>
+                            <th>Trạng Thái</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="facilities-tbody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #94a3b8;">Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <i class="ph ph-inbox"></i>
+                    <p>Không có tiện ích nào</p>
+                    <button class="btn btn-primary" onclick="openFacilityModal()">
+                        <i class="ph ph-plus"></i> Thêm Tiện ích Đầu Tiên
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Create / Update Facility -->
+    <div id="facility-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="facility-modal-title" style="font-size: 20px;">Thêm Tiện ích Mới</h3>
+                <button class="close-btn" onclick="closeFacilityModal()">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <div id="modalAlert" class="alert"></div>
+
+            <form id="facility-form">
+                <input type="hidden" id="facility-id">
+
+                <div class="form-group">
+                    <label for="facilityName">Tên Tiện ích <span style="color: #ef4444;">*</span></label>
+                    <input type="text" id="facilityName" name="facilityName" class="form-control"
+                        placeholder="VD: Bãi Đậu Xe" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Mô Tả</label>
+                    <textarea id="description" name="description" class="form-control" rows="4"
+                        placeholder="Mô tả chi tiết về tiện ích này"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="icon">Biểu Tượng</label>
+                    <input type="text" id="icon" name="icon" class="form-control"
+                        placeholder="VD: ph-parking hoặc URL hình ảnh">
+                </div>
+
+                <div class="form-group">
+                    <label for="isActive">
+                        <input type="checkbox" id="isActive" name="isActive" checked>
+                        <span>Kích hoạt</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="button" class="btn" style="flex: 1; background: #334155;"
+                        onclick="closeFacilityModal()">
+                        Hủy
+                    </button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i class="ph ph-check"></i> <span id="submit-btn-text">Thêm Mới</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = '/api/facilities';
+        const ADMIN_API_URL = '/api/facilities/admin/all';
+        let token = localStorage.getItem('token');
+        let currentFacilityId = null;
+
+        // Load admin info on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAdminInfo();
+            loadFacilities();
+        });
+
+        // Load admin info
+        async function loadAdminInfo() {
+            try {
+                const response = await fetch('/api/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('admin-name').textContent = data.data.fullName || 'Admin';
+                } else {
+                    handleAuthError();
+                }
+            } catch (error) {
+                console.error('Error loading admin info:', error);
+            }
+        }
+
+        // Load facilities
+        async function loadFacilities() {
+            try {
+                console.log('Loading facilities...');
+                const response = await fetch(ADMIN_API_URL, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                console.log('Load facilities response status:', response.status);
+                
+                const data = await response.json();
+                console.log('Facilities data:', data);
+
+                const tbody = document.getElementById('facilities-tbody');
+                const emptyState = document.getElementById('empty-state');
+
+                if (data.success && data.data && data.data.length > 0) {
+                    console.log('Rendering', data.data.length, 'facilities');
+                    tbody.innerHTML = data.data.map(facility => `
+                        <tr>
+                            <td style="font-weight: 500;">${facility.facilityName}</td>
+                            <td style="color: #94a3b8;">${facility.description || '-'}</td>
+                            <td>
+                                ${facility.icon ? `
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        ${facility.icon.startsWith('http') ? 
+                                            `<img src="${facility.icon}" alt="" style="width: 24px; height: 24px; border-radius: 4px;">` :
+                                            `<i class="ph ${facility.icon}" style="font-size: 20px;"></i>`
+                                        }
+                                        <span style="font-size: 12px; color: #94a3b8;">${facility.icon}</span>
+                                    </div>
+                                ` : '-'}
+                            </td>
+                            <td>
+                                <span class="badge ${facility.isActive ? 'badge-success' : 'badge-danger'}">
+                                    ${facility.isActive ? 'Hoạt động' : 'Không hoạt động'}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-warning btn-sm" onclick="editFacility('${facility._id}')">
+                                        <i class="ph ph-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteFacility('${facility._id}')">
+                                        <i class="ph ph-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                    tbody.style.display = 'table-row-group';
+                    emptyState.style.display = 'none';
+                } else {
+                    console.log('No facilities found');
+                    tbody.style.display = 'none';
+                    emptyState.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading facilities:', error);
+                showAlert('Lỗi khi tải danh sách tiện ích: ' + error.message, 'danger');
+            }
+        }
+
+        // Open facility modal for creating new
+        function openFacilityModal() {
+            currentFacilityId = null;
+            document.getElementById('facility-form').reset();
+            document.getElementById('facility-id').value = '';
+            document.getElementById('facility-modal-title').textContent = 'Thêm Tiện ích Mới';
+            document.getElementById('submit-btn-text').textContent = 'Thêm Mới';
+            document.getElementById('isActive').checked = true;
+            document.getElementById('modalAlert').innerHTML = '';
+            document.getElementById('facility-modal').classList.add('active');
+        }
+
+        // Close facility modal
+        function closeFacilityModal() {
+            document.getElementById('facility-modal').classList.remove('active');
+            document.getElementById('modalAlert').innerHTML = '';
+        }
+
+        // Edit facility
+        async function editFacility(id) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const facility = data.data;
+                    currentFacilityId = id;
+                    document.getElementById('facility-id').value = id;
+                    document.getElementById('facilityName').value = facility.facilityName || '';
+                    document.getElementById('description').value = facility.description || '';
+                    document.getElementById('icon').value = facility.icon || '';
+                    document.getElementById('isActive').checked = facility.isActive === true;
+                    document.getElementById('facility-modal-title').textContent = 'Cập nhật Tiện ích';
+                    document.getElementById('submit-btn-text').textContent = 'Cập nhật';
+                    document.getElementById('facility-modal').classList.add('active');
+                } else {
+                    showAlert('Không thể tải thông tin tiện ích', 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading facility:', error);
+                showAlert('Lỗi khi tải thông tin tiện ích: ' + error.message, 'danger');
+            }
+        }
+
+        // Delete facility
+        async function deleteFacility(id) {
+            if (!confirm('Bạn có chắc chắn muốn xóa tiện ích này không?')) {
+                return;
+            }
+
+            try {
+                console.log('Deleting facility with ID:', id);
+                console.log('Token:', token ? 'Present' : 'Missing');
+                
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('Delete response status:', response.status);
+                console.log('Response ok:', response.ok);
+
+                let data;
+                try {
+                    data = await response.json();
+                    console.log('Delete response data:', data);
+                } catch (parseError) {
+                    console.error('Error parsing response:', parseError);
+                    showAlert('Lỗi phản hồi từ server', 'danger');
+                    return;
+                }
+
+                if (response.ok && data.success) {
+                    console.log('Delete successful');
+                    showAlert('Xóa tiện ích thành công', 'success');
+                    loadFacilities();
+                } else {
+                    console.log('Delete failed:', data.message);
+                    showAlert(data.message || 'Không thể xóa tiện ích', 'danger');
+                }
+            } catch (error) {
+                console.error('Error deleting facility:', error);
+                showAlert('Lỗi khi xóa tiện ích: ' + error.message, 'danger');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('facility-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const facilityName = document.getElementById('facilityName').value.trim();
+            
+            if (!facilityName) {
+                showModalAlert('Vui lòng nhập tên tiện ích', 'danger');
+                return;
+            }
+
+            const formData = {
+                facilityName: facilityName,
+                description: document.getElementById('description').value.trim(),
+                icon: document.getElementById('icon').value.trim() || null,
+                isActive: document.getElementById('isActive').checked
+            };
+
+            try {
+                let response;
+                if (currentFacilityId) {
+                    // Update existing facility
+                    response = await fetch(`${API_BASE_URL}/${currentFacilityId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                } else {
+                    // Create new facility
+                    response = await fetch(API_BASE_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                }
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showAlert(currentFacilityId ? 'Cập nhật tiện ích thành công' : 'Thêm tiện ích thành công', 'success');
+                    closeFacilityModal();
+                    loadFacilities();
+                } else {
+                    showModalAlert(data.message || 'Có lỗi xảy ra', 'danger');
+                }
+            } catch (error) {
+                console.error('Error saving facility:', error);
+                showModalAlert('Lỗi khi lưu tiện ích: ' + error.message, 'danger');
+            }
+        });
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.className = `alert show alert-${type}`;
+            alertContainer.textContent = message;
+            setTimeout(() => {
+                alertContainer.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show modal alert
+        function showModalAlert(message, type) {
+            const alertContainer = document.getElementById('modalAlert');
+            alertContainer.className = `alert show alert-${type}`;
+            alertContainer.textContent = message;
+        }
+
+        // Handle logout
+        function handleLogout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+
+        // Handle auth error
+        function handleAuthError() {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+
+</html>

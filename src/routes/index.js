@@ -46,4 +46,10 @@ router.get('/admin-dashboard', function(req, res, next) {
   res.render('admin-dashboard', { title: 'Admin Dashboard | SportZone' });
 });
 
+/* GET manage facilities page. */
+router.get('/admin/manage-facilities', function(req, res, next) {
+  res.render('manage-facility', { title: 'Quản lý Tiện ích | SportZone' });
+});
+
 module.exports = router;
+
