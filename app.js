@@ -23,7 +23,7 @@ const facilityRoutes = require('./src/routes/facilities');
 const userRoutes = require('./src/routes/users');
 const staffRoutes = require('./src/routes/staff');
 const profileRoutes = require('./src/routes/profile');
-
+const revenueRoutes = require('./src/routes/revenue');
 var app = express();
 
 // CORS middleware
@@ -52,6 +52,7 @@ app.use('/api/facilities', facilityRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/revenue', revenueRoutes);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

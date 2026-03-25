@@ -1,85 +1,253 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= typeof title !== 'undefined' ? title : 'Admin Dashboard' %></title>
+    <title>
+        <%= typeof title !=='undefined' ? title : 'Admin Dashboard' %>
+    </title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
         :root {
-            --bg-color: #0f172a; --bg-surface: #1e293b;
-            --primary: #3b82f6; --primary-hover: #2563eb;
-            --text-main: #f8fafc; --text-muted: #94a3b8;
+            --bg-color: #0f172a;
+            --bg-surface: #1e293b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
             --border-color: #334155;
-            --danger: #ef4444; --success: #22c55e; --warning: #f59e0b;
-            --radius-md: 8px; --radius-lg: 12px;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --radius-md: 8px;
+            --radius-lg: 12px;
             font-family: 'Inter', sans-serif;
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background-color: var(--bg-color); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
-        
-        .sidebar {
-            width: 280px; background: #1e293b; border-right: 1px solid #334155;
-            display: flex; flex-direction: column; padding: 24px 0;
-        }
-        .sidebar-brand {
-            font-size: 24px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px;
-            padding: 0 24px 32px; border-bottom: 1px solid #334155; margin-bottom: 24px; text-decoration: none;
-        }
-        .nav-item {
-            padding: 12px 24px; display: flex; align-items: center; gap: 12px; color: #94a3b8;
-            font-weight: 500; text-decoration: none; transition: 0.3s; cursor: pointer; border-left: 3px solid transparent;
-        }
-        .nav-item:hover, .nav-item.active {
-            background: rgba(59, 130, 246, 0.1); color: #3b82f6; border-left-color: #3b82f6;
-        }
-        
-        .main-content {
-            flex: 1; display: flex; flex-direction: column; overflow: hidden;
-        }
-        .header {
-            height: 70px; background: #1e293b; border-bottom: 1px solid #334155;
-            display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
-        }
-        .content-area {
-            flex: 1; padding: 32px; overflow-y: auto;
-        }
-        
-        .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
-        .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 16px; border-bottom: 1px solid #334155; }
-        th { color: #94a3b8; font-weight: 600; font-size: 14px; text-transform: uppercase; }
-        
-        .btn { padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border: none; font-size: 14px; color: white;}
-        .btn-primary { background: #3b82f6; }
-        .btn-outline { background: transparent; border: 1px solid #334155; color: #f8fafc; }
-        .btn-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
-        .btn-warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
-        
-        .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-        .badge-info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
-        .badge-success { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
 
-        .form-control { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #fff; margin-bottom: 16px; font-family: inherit;}
-        
-        .modal { display: none; position: fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.8); z-index:100; align-items:center; justify-content:center; }
-        .modal-content { background: #1e293b; padding: 32px; border-radius: 12px; width: 100%; max-width: 600px; border: 1px solid #334155; max-height: 90vh; overflow-y: auto;}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 0;
+        }
+
+        .sidebar-brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 24px 32px;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 24px;
+            text-decoration: none;
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            font-weight: 500;
+            text-decoration: none;
+            transition: 0.3s;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border-left-color: #3b82f6;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            height: 70px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            font-size: 14px;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #334155;
+            color: #f8fafc;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #fff;
+            margin-bottom: 16px;
+            font-family: inherit;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            padding: 32px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+            border: 1px solid #334155;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
     </style>
 </head>
+
 <body>
 
     <div class="sidebar">
         <a href="/" class="sidebar-brand">
             <i class="ph-fill ph-crown" style="color: #3b82f6;"></i> Admin Panel
         </a>
+
+        <div class="nav-item" data-tab="tab-dashboard">
+            <i class="ph ph-chart-line"></i> Dashboard
+        </div>
+
+        <div class="nav-item" data-tab="tab-reports">
+            <i class="ph ph-file-text"></i> Báo cáo
+        </div>
+
         <div class="nav-item active" data-tab="tab-pitches">
             <i class="ph ph-soccer-ball"></i> Quản lý Sân bóng
         </div>
+
         <a href="/staff-dashboard" class="nav-item">
             <i class="ph ph-shield-check"></i> Menu Staff
         </a>
+
         <div style="flex:1;"></div>
         <div class="nav-item" onclick="handleLogout()" style="color: #ef4444;">
             <i class="ph ph-sign-out"></i> Đăng xuất
@@ -96,14 +264,94 @@
         </div>
 
         <div class="content-area">
-            
+
+            <div id="tab-dashboard" style="display:none;">
+                <div style="margin-bottom:24px;">
+                    <h3 style="font-size:24px;">Dashboard</h3>
+                    <p style="color:#94a3b8;">Tổng quan hệ thống</p>
+                </div>
+
+                <!-- STAT CARDS -->
+                <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:16px;">
+                    <div class="card">
+                        <p>Tổng Booking</p>
+                        <h2 id="stat-bookings">0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Doanh thu</p>
+                        <h2 id="stat-revenue">0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Khách hàng</p>
+                        <h2 id="stat-customers">0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Sân bóng</p>
+                        <h2 id="stat-courts">0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Hôm nay</p>
+                        <h2 id="stat-today">0</h2>
+                    </div>
+                </div>
+
+                <!-- CHART -->
+                <div class="card">
+                    <h3 style="margin-bottom:16px;">Biểu đồ doanh thu</h3>
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- REPORT -->
+            <div id="tab-reports" style="display:none;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:24px;">
+                    <div>
+                        <h3 style="font-size:24px;">Báo cáo Booking</h3>
+                        <p style="color:#94a3b8;">Lọc và xem chi tiết</p>
+                    </div>
+                </div>
+
+                <!-- FILTER -->
+                <div class="card" style="display:flex; gap:12px;">
+                    <input type="date" id="filter-start" class="form-control">
+                    <input type="date" id="filter-end" class="form-control">
+                    <button class="btn btn-primary" onclick="loadReports()">Lọc</button>
+                </div>
+
+
+
+                <!-- TABLE -->
+                <div class="card table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Sân</th>
+                                <th>Khách</th>
+                                <th>Giờ</th>
+                                <th>Tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-body">
+                            <tr>
+                                <td colspan="5" style="text-align:center;">Đang tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn btn-primary" onclick="exportReport()">
+                    <i class="ph ph-download"></i> Xuất Excel
+                </button>
+            </div>
+
             <div id="tab-pitches">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
                     <div>
                         <h3 style="font-size: 24px;">Danh sách Sân bóng</h3>
                         <p style="color: #94a3b8;">Xêm, thêm mới và quản lý thông tin các sân bóng</p>
                     </div>
-                    <button class="btn btn-primary" onclick="openPitchModal()"><i class="ph ph-plus"></i> Thêm Sân Mới</button>
+                    <button class="btn btn-primary" onclick="openPitchModal()"><i class="ph ph-plus"></i> Thêm Sân
+                        Mới</button>
                 </div>
 
                 <div class="card table-responsive">
@@ -119,7 +367,9 @@
                             </tr>
                         </thead>
                         <tbody id="pitches-tbody">
-                            <tr><td colspan="6" style="text-align:center;">Đang tải...</td></tr>
+                            <tr>
+                                <td colspan="6" style="text-align:center;">Đang tải...</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -137,7 +387,7 @@
             </div>
             <form id="pitch-form">
                 <input type="hidden" id="pitch-id">
-                
+
                 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
                     <div>
                         <label>Tên Sân Bóng</label>
@@ -166,19 +416,22 @@
 
                 <label>Mô tả chi tiết</label>
                 <textarea id="p-desc" class="form-control" rows="3" placeholder="Sân mới làm cỏ nhân tạo..."></textarea>
-                
-                <div style="background: rgba(59, 130, 246, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 20px;">
-                    <i class="ph-fill ph-info"></i> Hệ thống sẽ tự cập nhật mặc định Giờ mở cửa (06:00 - 22:00) và Trạng thái Available.
+
+                <div
+                    style="background: rgba(59, 130, 246, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+                    <i class="ph-fill ph-info"></i> Hệ thống sẽ tự cập nhật mặc định Giờ mở cửa (06:00 - 22:00) và Trạng
+                    thái Available.
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Lưu Thông Tin Sân</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Lưu Thông Tin
+                    Sân</button>
             </form>
         </div>
     </div>
 
     <script>
         const AUTH_TOKEN = localStorage.getItem('token');
-        if(!AUTH_TOKEN) window.location.href = '/login';
+        if (!AUTH_TOKEN) window.location.href = '/login';
 
         function handleLogout() {
             localStorage.clear();
@@ -188,7 +441,7 @@
         async function fetchAPI(url, options = {}) {
             options.headers = { ...options.headers, 'Authorization': `Bearer ${AUTH_TOKEN}`, 'Content-Type': 'application/json' };
             const res = await fetch(url, options);
-            if(res.status === 401 || res.status === 403) {
+            if (res.status === 401 || res.status === 403) {
                 alert('Phiên đã hết hạn hoặc bạn không phải Admin!');
                 handleLogout();
             }
@@ -199,10 +452,12 @@
         document.addEventListener('DOMContentLoaded', async () => {
             const user = JSON.parse(localStorage.getItem('user') || '{}');
             document.getElementById('admin-name').innerText = user.fullName || 'Admin';
-            if(user.role !== 'admin') {
+            if (user.role !== 'admin') {
                 alert('Tính năng này chỉ dành cho Admin (Quản trị viên)!');
                 window.location.href = '/';
             }
+            loadDashboard();
+            loadReports();
             loadPitches();
         });
 
@@ -211,12 +466,12 @@
             const res = await fetchAPI('/api/courts'); // /api/courts GET is public but lists all
             const tbody = document.getElementById('pitches-tbody');
             tbody.innerHTML = '';
-            
-            if(res.success && res.data.length > 0) {
+
+            if (res.success && res.data.length > 0) {
                 res.data.forEach(p => {
                     const priceFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(p.pricePerHour);
                     let statusBadge = p.status === 'available' ? `<span class="badge badge-success">Sẵn sàng</span>` : `<span class="badge badge-warning">${p.status}</span>`;
-                    
+
                     const row = `<tr>
                         <td style="font-weight:600; color:#fff;">${p.courtName}</td>
                         <td>${p.courtType}</td>
@@ -237,9 +492,9 @@
 
         // Delete Pitch
         async function deletePitch(id) {
-            if(!confirm('Cảnh báo: Xác nhận xóa sân bóng này khỏi hệ thống?')) return;
+            if (!confirm('Cảnh báo: Xác nhận xóa sân bóng này khỏi hệ thống?')) return;
             const res = await fetchAPI(`/api/courts/${id}`, { method: 'DELETE' });
-            if(res.success) {
+            if (res.success) {
                 loadPitches();
             } else {
                 alert(res.message || 'Xóa thất bại');
@@ -249,7 +504,7 @@
         // Edit Pitch View
         async function editPitch(id) {
             const res = await fetchAPI(`/api/courts/${id}`);
-            if(res.success) {
+            if (res.success) {
                 const p = res.data;
                 document.getElementById('pitch-id').value = p._id;
                 document.getElementById('p-name').value = p.courtName;
@@ -257,7 +512,7 @@
                 document.getElementById('p-location').value = p.location;
                 document.getElementById('p-price').value = p.pricePerHour;
                 document.getElementById('p-desc').value = p.description || '';
-                
+
                 document.getElementById('pitch-modal-title').innerText = 'Chỉnh Sửa Sân';
                 document.getElementById('pitch-modal').style.display = 'flex';
             }
@@ -278,7 +533,7 @@
         // Handle Form Submit
         document.getElementById('pitch-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
             const payload = {
                 courtName: document.getElementById('p-name').value,
                 courtType: document.getElementById('p-type').value,
@@ -291,20 +546,118 @@
             let url = '/api/courts';
             let method = 'POST';
 
-            if(id) {
+            if (id) {
                 url = `/api/courts/${id}`;
                 method = 'PUT';
             }
 
             const res = await fetchAPI(url, { method: method, body: JSON.stringify(payload) });
-            
-            if(res.success) {
+
+            if (res.success) {
                 closeModal();
                 loadPitches();
             } else {
                 alert('Lỗi: ' + (res.message || 'Tên sân có thể đã bị trùng với sân khác.'));
             }
         });
+
+        // TAB SWITCH
+        document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('[id^="tab-"]').forEach(tab => tab.style.display = 'none');
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+
+                item.classList.add('active');
+                document.getElementById(item.dataset.tab).style.display = 'block';
+            });
+        });
+
+        async function loadDashboard() {
+            const res = await fetchAPI('/api/revenue/dashboard');
+
+            document.getElementById('stat-bookings').innerText = res.totalBookings;
+            document.getElementById('stat-revenue').innerText =
+                new Intl.NumberFormat('vi-VN').format(res.totalRevenue);
+            document.getElementById('stat-customers').innerText = res.totalCustomers;
+            document.getElementById('stat-courts').innerText = res.totalCourts;
+            document.getElementById('stat-today').innerText = res.todayBookings;
+
+            loadRevenueChart();
+        }
+
+        let chart;
+
+        async function loadRevenueChart() {
+            const res = await fetchAPI('/api/revenue/month');
+
+            const labels = res.map(r => `${r._id.month}/${r._id.year}`);
+            const data = res.map(r => r.revenue);
+
+            const ctx = document.getElementById('revenueChart');
+
+            if (chart) chart.destroy();
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: data
+                    }]
+                }
+            });
+        }
+
+        async function loadReports() {
+            const start = document.getElementById('filter-start').value;
+            const end = document.getElementById('filter-end').value;
+
+            let url = '/api/revenue/bookings';
+            if (start && end) {
+                url += `?startDate=${start}&endDate=${end}`;
+            }
+
+            const res = await fetchAPI(url);
+            const tbody = document.getElementById('report-body');
+            tbody.innerHTML = '';
+
+            res.forEach(b => {
+                const row = `<tr>
+            <td>${new Date(b.bookingDate).toLocaleDateString()}</td>
+            <td>${b.court?.courtName || ''}</td>
+            <td>${b.customerId?.fullName || ''}</td>
+            <td>${b.startTime} - ${b.endTime}</td>
+            <td>${new Intl.NumberFormat('vi-VN').format(b.totalPrice)}</td>
+        </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        async function exportReport() {
+            const start = document.getElementById('filter-start').value;
+            const end = document.getElementById('filter-end').value;
+
+            let url = '/api/revenue/export';
+            if (start && end) {
+                url += `?startDate=${start}&endDate=${end}`;
+            }
+
+            const res = await fetch(url, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            const blob = await res.blob();
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = 'booking-report.xlsx';
+            link.click();
+        }
+
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>
+
 </html>
